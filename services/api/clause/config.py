@@ -29,6 +29,12 @@ class Settings(BaseSettings):
     # bge models want this prefix on the QUERY side only (not documents).
     query_prefix: str = "Represent this sentence for searching relevant passages: "
 
+    # Chunking — selectable so the ablation can turn structure on/off.
+    chunk_strategy: str = "structure_aware"  # 'structure_aware' | 'naive'
+    chunk_target_tokens: int = 500
+    chunk_overlap_tokens: int = 80
+    naive_chunk_chars: int = 500
+
     # Langfuse (optional)
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""
