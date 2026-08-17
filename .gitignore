@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.pnpm-store/
+
+# Env & secrets
+.env
+.env.local
+*.local
+
+# Data — PDFs are too big for git; rebuild via the download script (see data/SOURCES.md)
+data/pdfs/
+*.pdf
+!CLAUSE-BUILD-PLAN.pdf
+
+# Model cache (Hugging Face)
+.cache/
+models/
+
+# Eval scratch
+eval/results/latest.json
+
+# OS
+.DS_Store
