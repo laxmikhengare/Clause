@@ -19,21 +19,25 @@ db-up: ## Start Postgres+pgvector in Docker
 db-down: ## Stop Postgres
 	docker compose down
 
-.PHONY: setup
-setup: ## Create the Python venv and install services/api (needs Python 3.12)
-	cd $(API_DIR) && python3.12 -m venv .venv && .venv/bin/pip install -U pip && .venv/bin/pip install -e ".[dev]"
+.PHONY: build
+build: ## Build the API Docker image (heavy: torch + docling)
+	docker compose build api
 
 .PHONY: migrate
-migrate: ## Apply Alembic migrations
-	cd $(API_DIR) && .venv/bin/alembic upgrade head
+migrate: db-up ## Apply Alembic migrations (in the API container)
+	docker compose run --rm api alembic upgrade head
 
 .PHONY: dev
-dev: db-up ## Run the FastAPI service locally with reload
-	cd $(API_DIR) && .venv/bin/uvicorn clause.main:app --reload --port 8000
+dev: db-up ## Run the full stack (db + API) via Docker Compose
+	docker compose up api
 
 .PHONY: ingest
-ingest: ## Parse, chunk, and embed every PDF in data/pdfs/
-	cd $(API_DIR) && .venv/bin/python -m clause.ingest.run
+ingest: db-up ## Parse, chunk, and embed every PDF in data/pdfs/
+	docker compose run --rm api python -m clause.ingest.run
+
+.PHONY: setup-local
+setup-local: ## (Optional) local venv instead of Docker — needs Python 3.12
+	cd $(API_DIR) && python3.12 -m venv .venv && .venv/bin/pip install -U pip && .venv/bin/pip install -e ".[dev]"
 
 .PHONY: eval
 eval: ## Run the eval set for a config, e.g. `make eval CONFIG=full`

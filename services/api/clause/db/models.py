@@ -18,9 +18,9 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Float,
     Integer,
     Numeric,
-    Real,
     Text,
     UniqueConstraint,
     func,
@@ -120,7 +120,7 @@ class Retrieval(Base):
     dense_rank: Mapped[int | None] = mapped_column(Integer)
     lexical_rank: Mapped[int | None] = mapped_column(Integer)
     fused_rank: Mapped[int | None] = mapped_column(Integer)
-    rerank_score: Mapped[float | None] = mapped_column(Real)
+    rerank_score: Mapped[float | None] = mapped_column(Float)  # DB column is REAL (see migration)
     final_rank: Mapped[int] = mapped_column(Integer, nullable=False)
     used_in_answer: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 

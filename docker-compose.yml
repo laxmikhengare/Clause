@@ -18,5 +18,27 @@ services:
       timeout: 5s
       retries: 10
 
+  # Python 3.12 API + ingestion. Code is mounted from the repo so edits need no rebuild.
+  api:
+    build: ./services/api
+    container_name: clause-api
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      # Override the .env DATABASE_URL: inside the compose network the host is `db`, not localhost.
+      DATABASE_URL: postgresql+psycopg://clause:clause@db:5432/clause
+      HF_HOME: /models
+    volumes:
+      - ./:/repo
+      - clause_models:/models   # persist Hugging Face + Docling model downloads across runs
+    working_dir: /repo/services/api
+    # Default command serves the API; ingestion/migrations run via `docker compose run --rm api ...`
+    command: ["uvicorn", "clause.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+
 volumes:
   clause_pgdata:
+  clause_models:
